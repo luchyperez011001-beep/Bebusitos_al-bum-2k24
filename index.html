@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Nuestra Historia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    // =====================================================================
+    //  📝 ZONA EDITABLE: CAMBIÁ SOLO LO QUE ESTÁ ENTRE COMILLAS (" ")
+    // =====================================================================
+    const CONFIG = {
+      // --- Pantalla de bloqueo ---
+      pinSecreto: "2410",
+      tituloBloqueo: "Hola, mi amor",
+      textoBloqueo: "Ingresá la fecha de nuestra primera cita (día y mes, 4 números) para entrar.",
+      pistaError: "Esa no es la fecha 😉 (pista: 24/10)",
+
+      // --- Encabezado y contador ---
+      subtituloFecha: "Desde el 24 de octubre de 2024 • 20:00 hs",
+      tituloPrincipal: "Vos y Yo",
+      frasePrincipal: "Un rincón privado para guardar lo que empezó aquella noche.",
+      fechaInicio: "2024-10-24T20:00:00", // Formato: AAAA-MM-DDTHH:MM:SS
+
+      // --- Carta ---
+      tituloCarta: "Una carta para vos",
+      parrafosCarta: [
+        "No sé si ese 24 de octubre a las 20 hs nos imaginábamos todo lo que íbamos a vivir después, pero desde ese primer momento supe que tenías algo distinto.",
+        "Gracias por cada risa, por hacer más lindo hasta el día más común y por elegirme."
+      ],
+      firmaCarta: "Con todo mi amor, [Tu nombre]",
+
+      // --- Galería de fotos ---
+      // Subí tus fotos a GitHub con el mismo nombre (ej: foto1.jpg)
+      // Si todavía no subiste la foto, dejá imagen: ""
+      fotos: [
+        { imagen: "", texto: "Acá va tu Foto 1 (foto1.jpg)", descripcion: "Nuestra primera foto" },
+        { imagen: "", texto: "Acá va tu Foto 2 (foto2.jpg)", descripcion: "Una tarde linda" }
+      ],
+
+      // --- Raspadita ---
+      tituloVale: "Vale sorpresa",
+      premioTitulo: "Vale por una cena 🍷",
+      premioDetalle: "Vos elegís el lugar y la fecha.",
+
+      // --- Cápsula del tiempo ("Abrilo cuando...") ---
+      capsula: [
+        {
+          boton: "...me extrañes",
+          mensaje: "Cerrá los ojos un segundo: te mando el abrazo más fuerte del mundo. Ya falta menos para volver a vernos."
+        },
+        {
+          boton: "...tengas un mal día",
+          mensaje: "Respirá hondo. No tenés que poder con todo hoy; acordate de lo increíble que sos y de que estoy de tu lado siempre."
+        },
+        {
+          boton: "...quieras sonreír",
+          mensaje: "Acordate de nuestra primera cita y de cómo el tiempo voló. Gracias por existir y por cruzarte en mi camino."
+        }
+      ],
+
+      piePagina: "Hecho con amor • Solo para nosotros dos"
+    };
+    // =====================================================================
+    //  FIN DE LA ZONA EDITABLE (no hace falta tocar nada de acá para abajo)
+    // =====================================================================
+  </script>
+
+  <style>
+    :root {
+      --bg: #faf5ef;
+      --card: #ffffff;
+      --primary: #8c2d42;
+      --accent: #d48c99;
+      --text: #3a262a;
+      --muted: #7a5c62;
+      --border: #ecdbe0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #fff6f0, #f3e4e7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    #lock-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .lock-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px 28px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(140, 45, 66, 0.12);
+    }
+    .lock-card h1 { font-size: 2rem; margin-bottom: 8px; }
+    .lock-card p { font-size: 0.92rem; color: var(--muted); margin-bottom: 20px; }
+    .lock-input {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font-size: 1.1rem;
+      text-align: center;
+      letter-spacing: 0.25em;
+      color: var(--primary);
+      outline: none;
+      margin-bottom: 14px;
+    }
+    .lock-input:focus { border-color: var(--primary); }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.2s, opacity 0.2s;
+    }
+    .btn:active { transform: scale(0.97); }
+    #lock-error {
+      color: #b91c1c;
+      font-size: 0.85rem;
+      margin-top: 10px;
+      min-height: 20px;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+    header { text-align: center; margin-bottom: 36px; }
+    header .subtitle {
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    header h1 { font-size: 2.8rem; line-height: 1.1; margin-bottom: 10px; }
+    header p { color: var(--muted); font-size: 0.98rem; }
+
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px 22px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(140, 45, 66, 0.05);
+    }
+    .section h2 { font-size: 1.9rem; text-align: center; margin-bottom: 6px; }
+    .section .desc { text-align: center; font-size: 0.9rem; color: var(--muted); margin-bottom: 20px; }
+
+    .counter-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .time-box {
+      background: #fdf8f9;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 8px;
+      text-align: center;
+    }
+    .time-box .num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1;
+    }
+    .time-box .lbl {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .envelope-wrap { text-align: center; }
+    .letter {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.8s ease, margin-top 0.5s ease, padding 0.5s ease;
+      background: #fdf8f4;
+      border-radius: 16px;
+      border: 1px dashed var(--accent);
+      text-align: left;
+      padding: 0 20px;
+    }
+    .letter.open { max-height: 1200px; margin-top: 20px; padding: 22px 20px; }
+    .letter p { font-size: 0.95rem; margin-bottom: 12px; color: var(--text); }
+    .letter .sign {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.35rem;
+      color: var(--primary);
+      text-align: right;
+      margin-top: 10px;
+    }
+
+    .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .photo-card {
+      background: #fdf8f9;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      text-align: center;
+    }
+    .photo-placeholder {
+      height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #f3e0e4, #f9ebe6);
+      color: var(--primary);
+      font-size: 0.82rem;
+      padding: 12px;
+    }
+    .photo-card img { width: 100%; height: 160px; object-fit: cover; display: block; }
+    .photo-card figcaption { font-size: 0.82rem; color: var(--muted); padding: 8px; }
+
+    .scratch-container {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      height: 120px;
+      margin: 0 auto;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      user-select: none;
+    }
+    .scratch-secret {
+      position: absolute;
+      inset: 0;
+      background: #fff3f5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      text-align: center;
+    }
+    .scratch-secret strong {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.4rem;
+      color: var(--primary);
+    }
+    .scratch-secret span { font-size: 0.85rem; color: var(--muted); }
+    #scratch-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .capsule-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    .chip {
+      background: #fdf8f9;
+      border: 1px solid var(--border);
+      color: var(--primary);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .chip.active, .chip:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    #capsule-msg {
+      background: #fdf8f4;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      font-size: 0.94rem;
+      color: var(--text);
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .heart {
+      position: fixed;
+      top: -20px;
+      font-size: 18px;
+      animation: fall linear forwards;
+      pointer-events: none;
+      z-index: 999;
+    }
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+    }
+
+    footer { text-align: center; font-size: 0.82rem; color: var(--muted); margin-top: 20px; }
+  </style>
+</head>
+<body>
+
+  <div id="lock-screen">
+    <div class="lock-card">
+      <h1 id="cfg-lock-title"></h1>
+      <p id="cfg-lock-text"></p>
+      <input type="password" id="pin" class="lock-input" maxlength="8" placeholder="••••" inputmode="numeric" />
+      <br />
+      <button class="btn" onclick="checkPin()">Entrar</button>
+      <div id="lock-error"></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="subtitle" id="cfg-subtitle"></div>
+      <h1 id="cfg-title"></h1>
+      <p id="cfg-intro"></p>
+    </header>
+
+    <section class="section">
+      <h2>Nuestro tiempo juntos</h2>
+      <p class="desc">Contando cada segundo desde nuestra primera cita.</p>
+      <div class="counter-grid">
+        <div class="time-box"><div class="num" id="years">0</div><div class="lbl">Años</div></div>
+        <div class="time-box"><div class="num" id="months">0</div><div class="lbl">Meses</div></div>
+        <div class="time-box"><div class="num" id="days">0</div><div class="lbl">Días</div></div>
+        <div class="time-box"><div class="num" id="hours">0</div><div class="lbl">Horas</div></div>
+        <div class="time-box"><div class="num" id="minutes">0</div><div class="lbl">Minutos</div></div>
+        <div class="time-box"><div class="num" id="seconds">0</div><div class="lbl">Segundos</div></div>
+      </div>
+    </section>
+
+    <section class="section envelope-wrap">
+      <h2 id="cfg-letter-title"></h2>
+      <p class="desc">Tocá el botón para abrir el sobre.</p>
+      <button class="btn" id="open-letter-btn" onclick="toggleLetter()">Abrir carta ✉️</button>
+      <div class="letter" id="letter-content"></div>
+    </section>
+
+    <section class="section">
+      <h2>Nuestros momentos</h2>
+      <p class="desc">Fotos guardadas de nuestra historia.</p>
+      <div class="gallery" id="cfg-gallery"></div>
+    </section>
+
+    <section class="section">
+      <h2 id="cfg-vale-title"></h2>
+      <p class="desc">Raspá con el dedo (o el mouse) para descubrir tu regalo.</p>
+      <div class="scratch-container">
+        <div class="scratch-secret">
+          <strong id="cfg-premio-title"></strong>
+          <span id="cfg-premio-desc"></span>
+        </div>
+        <canvas id="scratch-canvas"></canvas>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Abrilo cuando...</h2>
+      <p class="desc">Elegí un mensaje según cómo te sientas hoy.</p>
+      <div class="capsule-buttons" id="cfg-capsule-btns"></div>
+      <div id="capsule-msg">Tocá uno de los botones de arriba para leer el mensaje.</div>
+    </section>
+
+    <footer id="cfg-footer"></footer>
+  </div>
+
+  <script>
+    // Cargar textos desde CONFIG
+    document.title = CONFIG.tituloPrincipal;
+    document.getElementById("cfg-lock-title").textContent = CONFIG.tituloBloqueo;
+    document.getElementById("cfg-lock-text").textContent = CONFIG.textoBloqueo;
+    document.getElementById("cfg-subtitle").textContent = CONFIG.subtituloFecha;
+    document.getElementById("cfg-title").textContent = CONFIG.tituloPrincipal;
+    document.getElementById("cfg-intro").textContent = CONFIG.frasePrincipal;
+    document.getElementById("cfg-letter-title").textContent = CONFIG.tituloCarta;
+    document.getElementById("cfg-vale-title").textContent = CONFIG.tituloVale;
+    document.getElementById("cfg-premio-title").textContent = CONFIG.premioTitulo;
+    document.getElementById("cfg-premio-desc").textContent = CONFIG.premioDetalle;
+    document.getElementById("cfg-footer").textContent = CONFIG.piePagina;
+
+    // Cargar carta
+    const letterEl = document.getElementById("letter-content");
+    CONFIG.parrafosCarta.forEach(p => {
+      const el = document.createElement("p");
+      el.textContent = p;
+      letterEl.appendChild(el);
+    });
+    const signEl = document.createElement("p");
+    signEl.className = "sign";
+    signEl.textContent = CONFIG.firmaCarta;
+    letterEl.appendChild(signEl);
+
+    // Cargar fotos
+    const galleryEl = document.getElementById("cfg-gallery");
+    CONFIG.fotos.forEach(f => {
+      const fig = document.createElement("figure");
+      fig.className = "photo-card";
+      if (f.imagen) {
+        const img = document.createElement("img");
+        img.src = f.imagen;
+        img.alt = f.descripcion;
+        fig.appendChild(img);
+      } else {
+        const ph = document.createElement("div");
+        ph.className = "photo-placeholder";
+        ph.textContent = f.texto;
+        fig.appendChild(ph);
+      }
+      const cap = document.createElement("figcaption");
+      cap.textContent = f.descripcion;
+      fig.appendChild(cap);
+      galleryEl.appendChild(fig);
+    });
+
+    // Cargar cápsula
+    const capBtns = document.getElementById("cfg-capsule-btns");
+    CONFIG.capsula.forEach((item, idx) => {
+      const b = document.createElement("button");
+      b.className = "chip";
+      b.textContent = item.boton;
+      b.onclick = () => showMessage(idx, b);
+      capBtns.appendChild(b);
+    });
+
+    function checkPin() {
+      const val = document.getElementById("pin").value.trim();
+      const err = document.getElementById("lock-error");
+      if (val === CONFIG.pinSecreto) {
+        document.getElementById("lock-screen").classList.add("hidden");
+        launchHearts(12);
+      } else {
+        err.textContent = CONFIG.pistaError;
+      }
+    }
+    document.getElementById("pin").addEventListener("keyup", (e) => {
+      if (e.key === "Enter") checkPin();
+    });
+
+    const startDate = new Date(CONFIG.fechaInicio);
+    function updateCounter() {
+      const now = new Date();
+      let years = now.getFullYear() - startDate.getFullYear();
+      let months = now.getMonth() - startDate.getMonth();
+      let days = now.getDate() - startDate.getDate();
+      let hours = now.getHours() - startDate.getHours();
+      let minutes = now.getMinutes() - startDate.getMinutes();
+      let seconds = now.getSeconds() - startDate.getSeconds();
+
+      if (seconds < 0) { seconds += 60; minutes--; }
+      if (minutes < 0) { minutes += 60; hours--; }
+      if (hours < 0) { hours += 24; days--; }
+      if (days < 0) {
+        const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+        days += prevMonth.getDate();
+        months--;
+      }
+      if (months < 0) { months += 12; years--; }
+
+      document.getElementById("years").textContent = years;
+      document.getElementById("months").textContent = months;
+      document.getElementById("days").textContent = days;
+      document.getElementById("hours").textContent = hours;
+      document.getElementById("minutes").textContent = minutes;
+      document.getElementById("seconds").textContent = seconds;
+    }
+    setInterval(updateCounter, 1000);
+    updateCounter();
+
+    function toggleLetter() {
+      const btn = document.getElementById("open-letter-btn");
+      const isOpen = letterEl.classList.toggle("open");
+      btn.textContent = isOpen ? "Cerrar carta" : "Abrir carta ✉️";
+      if (isOpen) launchHearts(18);
+    }
+
+    function launchHearts(count) {
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+          const h = document.createElement("div");
+          h.className = "heart";
+          h.textContent = "❤️";
+          h.style.left = Math.random() * 100 + "vw";
+          h.style.animationDuration = (2.5 + Math.random() * 2) + "s";
+          h.style.fontSize = (14 + Math.random() * 14) + "px";
+          document.body.appendChild(h);
+          setTimeout(() => h.remove(), 4600);
+        }, i * 90);
+      }
+    }
+
+    function showMessage(idx, el) {
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+      document.getElementById("capsule-msg").textContent = CONFIG.capsula[idx].mensaje;
+    }
+
+    const canvas = document.getElementById("scratch-canvas");
+    const ctx = canvas.getContext("2d");
+    function initScratch() {
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+      ctx.fillStyle = "#c98b99";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "600 16px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("✨ Raspá acá ✨", canvas.width / 2, canvas.height / 2);
+    }
+    initScratch();
+
+    let isDrawing = false;
+    function scratch(e) {
+      if (!isDrawing) return;
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.beginPath();
+      ctx.arc(clientX - rect.left, clientY - rect.top, 22, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    canvas.addEventListener("mousedown", () => isDrawing = true);
+    canvas.addEventListener("mouseup", () => isDrawing = false);
+    canvas.addEventListener("mouseleave", () => isDrawing = false);
+    canvas.addEventListener("mousemove", scratch);
+    canvas.addEventListener("touchstart", (e) => { isDrawing = true; scratch(e); }, { passive: true });
+    canvas.addEventListener("touchend", () => isDrawing = false);
+    canvas.addEventListener("touchmove", (e) => { scratch(e); e.preventDefault(); }, { passive: false });
+  </script>
+</body>
+</html>
