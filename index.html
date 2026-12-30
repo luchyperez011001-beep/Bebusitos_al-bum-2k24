@@ -119,6 +119,30 @@
       msgCorrecto: "¡Acertaste, mi amor! Que ricos tus sambuches",
       msgIncorrecto: "Mmm nop... ¡probá de nuevo! 😉",
 
+      // --- Razones por las que te amo (aleatorio) ---
+      tituloRazones: "Razones por las que te amo",
+      descRazones: "Tocá el botón cada vez que quieras recordar una.",
+      razones: [
+        "Por cómo me hacés reír hasta cuando no tengo ganas.",
+        "Porque transformás cualquier día común en uno especial.",
+        "Por la paz que me da abrazarte.",
+        "Porque sos la persona más increíble que conocí.",
+        "Por cómo me escuchás y me bancás siempre.",
+        "Por tu sonrisa (que me vuelve loco)."
+      ],
+
+      // --- Ruleta de planes ---
+      tituloRuleta: "Ruleta de planes",
+      descRuleta: "¿No sabemos qué hacer? Girala y que decida el destino.",
+      planes: [
+        "Pelis y algo rico en casa 🍿",
+        "Salir a merendar ☕",
+        "Caminar sin rumbo y charlar 🌙",
+        "Cocinar algo juntos 👨‍🍳",
+        "Noche de juegos / cartas 🎲",
+        "Ir a cenar a un lugar nuevo 🍷"
+      ],
+
       // --- Zona para desahogarse ---
       tituloDesahogo: "Tu espacio para desahogarte",
       descDesahogo: "Contame cómo fue tu día, lo que te pesó o lo que necesites soltar. Estoy acá para leerte siempre.",
@@ -211,6 +235,7 @@
       transition: transform 0.2s, opacity 0.2s;
     }
     .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
     #lock-error {
       color: #b91c1c;
       font-size: 0.85rem;
@@ -534,6 +559,26 @@
       <div id="cfg-quiz-resultado" class="form-status" style="margin-top: 14px; font-weight: 500;"></div>
     </section>
 
+    <!-- Razones por las que te amo -->
+    <section class="section" style="text-align: center;">
+      <h2 id="cfg-razones-title"></h2>
+      <p class="desc" id="cfg-razones-desc"></p>
+      <div id="razon-box" style="background: #fdf8f4; border: 1px dashed var(--accent); border-radius: 14px; padding: 18px; min-height: 70px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; font-size: 1rem; color: var(--primary); font-weight: 500;">
+        Tocá el botón para descubrir una razón 🤍
+      </div>
+      <button class="btn" onclick="mostrarRazon()">Otra razón más ✨</button>
+    </section>
+
+    <!-- Ruleta de planes -->
+    <section class="section" style="text-align: center;">
+      <h2 id="cfg-ruleta-title"></h2>
+      <p class="desc" id="cfg-ruleta-desc"></p>
+      <div id="ruleta-box" style="background: #fff3f5; border: 2px solid var(--border); border-radius: 16px; padding: 20px; min-height: 76px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; font-family: 'Cormorant Garamond', serif; font-size: 1.55rem; font-weight: 700; color: var(--primary);">
+        ¿Qué hacemos hoy?
+      </div>
+      <button class="btn" id="btn-ruleta" onclick="girarRuleta()">Girar ruleta 🎰</button>
+    </section>
+
     <!-- Zona: Desahogo del día -->
     <section class="section">
       <h2 id="cfg-desahogo-title"></h2>
@@ -829,6 +874,48 @@
       };
       quizBox.appendChild(btn);
     });
+
+    // Razones aleatorias
+    document.getElementById("cfg-razones-title").textContent = CONFIG.tituloRazones;
+    document.getElementById("cfg-razones-desc").textContent = CONFIG.descRazones;
+    let ultimaRazon = -1;
+    function mostrarRazon() {
+      if (!CONFIG.razones.length) return;
+      let idx = Math.floor(Math.random() * CONFIG.razones.length);
+      if (CONFIG.razones.length > 1) {
+        while (idx === ultimaRazon) {
+          idx = Math.floor(Math.random() * CONFIG.razones.length);
+        }
+      }
+      ultimaRazon = idx;
+      document.getElementById("razon-box").textContent = CONFIG.razones[idx];
+      launchHearts(6);
+    }
+
+    // Ruleta de planes
+    document.getElementById("cfg-ruleta-title").textContent = CONFIG.tituloRuleta;
+    document.getElementById("cfg-ruleta-desc").textContent = CONFIG.descRuleta;
+    let girando = false;
+    function girarRuleta() {
+      if (girando || !CONFIG.planes.length) return;
+      girando = true;
+      const box = document.getElementById("ruleta-box");
+      const btn = document.getElementById("btn-ruleta");
+      btn.disabled = true;
+      let vueltas = 0;
+      const totalVueltas = 16;
+      const intervalo = setInterval(() => {
+        const rand = Math.floor(Math.random() * CONFIG.planes.length);
+        box.textContent = CONFIG.planes[rand];
+        vueltas++;
+        if (vueltas >= totalVueltas) {
+          clearInterval(intervalo);
+          girando = false;
+          btn.disabled = false;
+          launchHearts(10);
+        }
+      }, 90);
+    }
   </script>
 </body>
 </html>
