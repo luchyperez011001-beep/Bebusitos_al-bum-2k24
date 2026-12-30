@@ -142,8 +142,7 @@
         "Por que jamas me juzgaste.",
         "Por que la vida al lado tuyo suena mas lindo.",
         "Por que no me imagino un mundo sin vos.",
-        "Por que tenes un par de tetas enormes.",
-      
+        "Por que tenes un par de tetas enormes."
       ],
 
       // --- Ruleta de planes ---
@@ -159,7 +158,16 @@
         "Salir a tomar algo a las artes 🍺",
         "Hacernos los lindos en baxar 🍸",
         "Pintar dibujitos bonitos 🖍",
-        "Jugar a la compu 🎮",
+        "Jugar a la compu 🎮"
+      ],
+
+      // --- Botón de flores ---
+      tituloFlores: "Un detalle para vos",
+      descFlores: "Tocá el botón para recibir una flor.",
+      flores: [
+        { emoji: "🤍🌹", nombre: "Una rosa blanca", mensaje: "Por lo pura, hermosa y especial que sos." },
+        { emoji: "🌹", nombre: "Una rosa roja", mensaje: "Porque te amo con todo mi corazón." },
+        { emoji: "🌻", nombre: "Un girasol", mensaje: "Porque sos mi sol y me alegrás todos los días." }
       ],
 
       // --- Zona para desahogarse ---
@@ -193,6 +201,7 @@
       line-height: 1.6;
       min-height: 100vh;
       overflow-x: hidden;
+      transition: background 0.3s ease, color 0.3s ease;
     }
 
     h1, h2, h3 {
@@ -495,9 +504,100 @@
     }
 
     footer { text-align: center; font-size: 0.82rem; color: var(--muted); margin-top: 20px; }
+
+    /* --- Modo Noche --- */
+    body.dark-mode {
+      --bg: #160c0f;
+      --card: #221318;
+      --primary: #e8a2b0;
+      --accent: #b36b7a;
+      --text: #f3e6e9;
+      --muted: #b898a0;
+      --border: #3b222a;
+    }
+    body.dark-mode #lock-screen {
+      background: radial-gradient(circle at top, #28151b, #12090c);
+    }
+    body.dark-mode .time-box,
+    body.dark-mode .photo-card,
+    body.dark-mode .chip,
+    body.dark-mode .note-form textarea,
+    body.dark-mode #capsule-msg,
+    body.dark-mode .letter,
+    body.dark-mode #razon-box,
+    body.dark-mode #cfg-chiste-respuesta {
+      background: #2b181f;
+    }
+    body.dark-mode .scratch-secret,
+    body.dark-mode #ruleta-box,
+    body.dark-mode #flor-box {
+      background: #301a22;
+    }
+    body.dark-mode .note-form textarea:focus {
+      background: #361e27;
+    }
+
+    #theme-toggle {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 10001;
+      background: var(--card);
+      color: var(--primary);
+      border: 1.5px solid var(--border);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+      transition: transform 0.2s, background 0.3s;
+    }
+    #theme-toggle:active { transform: scale(0.92); }
+
+    /* --- Botón estético de flores --- */
+    .flor-display {
+      background: #fdf8f4;
+      border: 1px dashed var(--accent);
+      border-radius: 18px;
+      padding: 24px 16px;
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      transition: transform 0.3s ease;
+    }
+    .flor-icon {
+      font-size: 4rem;
+      line-height: 1;
+      display: inline-block;
+      animation: florPop 0.45s cubic-bezier(0.17, 0.89, 0.32, 1.49);
+    }
+    .flor-nombre {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .flor-msg {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    @keyframes florPop {
+      0% { transform: scale(0.3) rotate(-15deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
   </style>
 </head>
 <body>
+
+  <button id="theme-toggle" onclick="toggleTheme()" title="Cambiar modo">🌙</button>
 
   <div id="lock-screen">
     <div class="lock-card">
@@ -596,6 +696,16 @@
         ¿Qué hacemos hoy?
       </div>
       <button class="btn" id="btn-ruleta" onclick="girarRuleta()">Girar ruleta 🎰</button>
+    </section>
+
+    <!-- Un detalle / Flores -->
+    <section class="section" style="text-align: center;">
+      <h2 id="cfg-flores-title"></h2>
+      <p class="desc" id="cfg-flores-desc"></p>
+      <div id="flor-box" class="flor-display">
+        <span style="font-size: 0.95rem; color: var(--muted);">¿Qué flor te tocará hoy?</span>
+      </div>
+      <button class="btn" onclick="darFlor()">Recibir una flor 💐</button>
     </section>
 
     <!-- Zona: Desahogo del día -->
@@ -934,6 +1044,40 @@
           launchHearts(10);
         }
       }, 90);
+    }
+
+    // Modo noche (recuerda la preferencia en el celu)
+    const themeBtn = document.getElementById("theme-toggle");
+    if (localStorage.getItem("tema") === "noche") {
+      document.body.classList.add("dark-mode");
+      themeBtn.textContent = "☀️";
+    }
+    function toggleTheme() {
+      const esNoche = document.body.classList.toggle("dark-mode");
+      themeBtn.textContent = esNoche ? "☀️" : "🌙";
+      localStorage.setItem("tema", esNoche ? "noche" : "dia");
+    }
+
+    // Botón de flores
+    document.getElementById("cfg-flores-title").textContent = CONFIG.tituloFlores;
+    document.getElementById("cfg-flores-desc").textContent = CONFIG.descFlores;
+    let ultimaFlor = -1;
+    function darFlor() {
+      if (!CONFIG.flores.length) return;
+      let idx = Math.floor(Math.random() * CONFIG.flores.length);
+      if (CONFIG.flores.length > 1) {
+        while (idx === ultimaFlor) {
+          idx = Math.floor(Math.random() * CONFIG.flores.length);
+        }
+      }
+      ultimaFlor = idx;
+      const flor = CONFIG.flores[idx];
+      document.getElementById("flor-box").innerHTML = `
+        <div class="flor-icon">${flor.emoji}</div>
+        <div class="flor-nombre">${flor.nombre}</div>
+        <div class="flor-msg">${flor.mensaje}</div>
+      `;
+      launchHearts(6);
     }
   </script>
 </body>
