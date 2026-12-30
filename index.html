@@ -826,7 +826,7 @@
       }
     }
 
-    // 3 Raspaditas dinámicas
+    // 3 Raspaditas dinámicas (se guardan una vez raspadas al 98%)
     const scratchList = document.getElementById("cfg-scratch-list");
     CONFIG.vales.forEach((vale, i) => {
       const container = document.createElement("div");
@@ -843,6 +843,14 @@
       container.appendChild(canvas);
       scratchList.appendChild(container);
 
+      const storageKey = `vale_raspado_${i}`;
+      const yaRaspado = localStorage.getItem(storageKey) === "true";
+
+      if (yaRaspado) {
+        canvas.style.display = "none";
+        return;
+      }
+
       const ctx = canvas.getContext("2d");
       const paintCover = () => {
         canvas.width = container.offsetWidth;
@@ -858,8 +866,29 @@
       setTimeout(paintCover, 50);
 
       let isDrawing = false;
+      let completado = false;
+
+      const revisarPorcentaje = () => {
+        if (completado) return;
+        const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        let transparentes = 0;
+        for (let p = 3; p < pixels.length; p += 16) {
+          if (pixels[p] === 0) transparentes++;
+        }
+        const porcentaje = (transparentes / (pixels.length / 16)) * 100;
+
+        if (porcentaje >= 98) {
+          completado = true;
+          localStorage.setItem(storageKey, "true");
+          canvas.style.transition = "opacity 0.4s ease";
+          canvas.style.opacity = "0";
+          setTimeout(() => { canvas.style.display = "none"; }, 400);
+          launchHearts(12);
+        }
+      };
+
       const scratch = (e) => {
-        if (!isDrawing) return;
+        if (!isDrawing || completado) return;
         const rect = canvas.getBoundingClientRect();
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
         const clientY = e.touches ? e.touches[0].clientY : e.clientY;
@@ -868,12 +897,19 @@
         ctx.arc(clientX - rect.left, clientY - rect.top, 22, 0, Math.PI * 2);
         ctx.fill();
       };
+
+      const terminarRaspar = () => {
+        if (!isDrawing) return;
+        isDrawing = false;
+        revisarPorcentaje();
+      };
+
       canvas.addEventListener("mousedown", () => isDrawing = true);
-      canvas.addEventListener("mouseup", () => isDrawing = false);
-      canvas.addEventListener("mouseleave", () => isDrawing = false);
+      canvas.addEventListener("mouseup", terminarRaspar);
+      canvas.addEventListener("mouseleave", terminarRaspar);
       canvas.addEventListener("mousemove", scratch);
       canvas.addEventListener("touchstart", (e) => { isDrawing = true; scratch(e); }, { passive: true });
-      canvas.addEventListener("touchend", () => isDrawing = false);
+      canvas.addEventListener("touchend", terminarRaspar);
       canvas.addEventListener("touchmove", (e) => { scratch(e); e.preventDefault(); }, { passive: false });
     });
 
