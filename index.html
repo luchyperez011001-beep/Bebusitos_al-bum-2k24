@@ -17,6 +17,9 @@
     //  📝 ZONA EDITABLE: CAMBIÁ SOLO LO QUE ESTÁ ENTRE COMILLAS (" ")
     // =====================================================================
     const CONFIG = {
+      // --- Tu enlace de Formspree para recibir los mensajes en tu mail ---
+      formspreeUrl: "https://formspree.io/f/mpprbvln",
+
       // --- Pantalla de bloqueo ---
       pinSecreto: "2510",
       tituloBloqueo: "Hola, mi amor",
@@ -103,6 +106,10 @@
       fechaChiste: "Semana del 29 de diciembre",
       chistePregunta: "¿Qué le dijo un pez a otro?",
       chisteRespuesta: "¡Nada! 😂",
+
+      // --- Zona para desahogarse ---
+      tituloDesahogo: "Tu espacio para desahogarte",
+      descDesahogo: "Contame cómo fue tu día, lo que te pesó o lo que necesites soltar. Estoy acá para leerte siempre.",
 
       piePagina: "Hecho con amor • Solo para nosotros dos"
     };
@@ -389,6 +396,36 @@
       justify-content: center;
     }
 
+    /* Formulario de desahogo */
+    .note-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .note-form textarea {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: #fdf8f9;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      resize: vertical;
+      outline: none;
+    }
+    .note-form textarea:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+    .form-status {
+      font-size: 0.88rem;
+      color: var(--primary);
+      text-align: center;
+      min-height: 20px;
+      margin-top: 4px;
+    }
+
     .heart {
       position: fixed;
       top: -20px;
@@ -477,6 +514,18 @@
       <div id="cfg-chiste-respuesta" style="display: none; margin-top: 16px; background: #fdf8f4; border: 1px dashed var(--accent); border-radius: 14px; padding: 14px; font-weight: 500; color: var(--primary);"></div>
     </section>
 
+    <!-- Zona: Desahogo del día -->
+    <section class="section">
+      <h2 id="cfg-desahogo-title"></h2>
+      <p class="desc" id="cfg-desahogo-desc"></p>
+      <form class="note-form" id="form-desahogo" method="POST">
+        <input type="hidden" name="tipo" value="Desahogo del día" />
+        <textarea name="mensaje" rows="4" required placeholder="Escribí todo lo que quieras soltar hoy..."></textarea>
+        <button type="submit" class="btn">Enviar desahogo</button>
+        <div class="form-status" id="status-desahogo"></div>
+      </form>
+    </section>
+
     <footer id="cfg-footer"></footer>
   </div>
 
@@ -493,7 +542,35 @@
     document.getElementById("cfg-map-desc").textContent = CONFIG.descripcionMapa;
     document.getElementById("cfg-vales-title").textContent = CONFIG.tituloVales;
     document.getElementById("cfg-vales-desc").textContent = CONFIG.descripcionVales;
+    document.getElementById("cfg-desahogo-title").textContent = CONFIG.tituloDesahogo;
+    document.getElementById("cfg-desahogo-desc").textContent = CONFIG.descDesahogo;
     document.getElementById("cfg-footer").textContent = CONFIG.piePagina;
+
+    // Configurar envío del formulario con Formspree sin salir de la página
+    const formDesahogo = document.getElementById("form-desahogo");
+    const statusDesahogo = document.getElementById("status-desahogo");
+    formDesahogo.action = CONFIG.formspreeUrl;
+
+    formDesahogo.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      statusDesahogo.textContent = "Enviando...";
+      try {
+        const res = await fetch(CONFIG.formspreeUrl, {
+          method: "POST",
+          body: new FormData(formDesahogo),
+          headers: { "Accept": "application/json" }
+        });
+        if (res.ok) {
+          formDesahogo.reset();
+          statusDesahogo.textContent = "Recibido 💌 Gracias por contármelo.";
+          launchHearts(10);
+        } else {
+          statusDesahogo.textContent = "No se pudo enviar. Probá de nuevo en un ratito.";
+        }
+      } catch (err) {
+        statusDesahogo.textContent = "Error de conexión. Probá de nuevo.";
+      }
+    });
 
     // Carta
     const letterEl = document.getElementById("letter-content");
