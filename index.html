@@ -165,9 +165,10 @@
       tituloFlores: "Un detalle para vos",
       descFlores: "Tocá el botón para recibir una flor.",
       flores: [
-        { emoji: "🤍🌹", nombre: "Una rosa blanca", mensaje: "Por lo pura, hermosa y especial que sos." },
-        { emoji: "🌹", nombre: "Una rosa roja", mensaje: "Porque te amo con todo mi corazón." },
-        { emoji: "🌻", nombre: "Un girasol", mensaje: "Porque sos mi sol y me alegrás todos los días." }
+        { emoji: "🌹", filtro: "blanca", peso: 35, nombre: "Una rosa blanca", mensaje: "Por lo pura, hermosa y especial que sos." },
+        { emoji: "🌹", peso: 35, nombre: "Una rosa roja", mensaje: "Porque te amo con todo mi corazón." },
+        { emoji: "🌻", peso: 20, nombre: "Un girasol", mensaje: "Porque sos mi sol y me alegrás todos los días." },
+        { emoji: "💐", peso: 10, nombre: "Un ramo entero", mensaje: "¡Te tocó el premio especial! Porque una sola flor no alcanza." }
       ],
 
       // --- Zona para desahogarse ---
@@ -578,6 +579,9 @@
       line-height: 1;
       display: inline-block;
       animation: florPop 0.45s cubic-bezier(0.17, 0.89, 0.32, 1.49);
+    }
+    .rosa-blanca {
+      filter: grayscale(100%) brightness(1.55) contrast(0.9) drop-shadow(0 0 8px rgba(255, 255, 255, 0.55));
     }
     .flor-nombre {
       font-family: 'Cormorant Garamond', serif;
@@ -1058,22 +1062,28 @@
       localStorage.setItem("tema", esNoche ? "noche" : "dia");
     }
 
-    // Botón de flores
+    // Botón de flores con frecuencia (peso) aleatoria
     document.getElementById("cfg-flores-title").textContent = CONFIG.tituloFlores;
     document.getElementById("cfg-flores-desc").textContent = CONFIG.descFlores;
-    let ultimaFlor = -1;
+
     function darFlor() {
       if (!CONFIG.flores.length) return;
-      let idx = Math.floor(Math.random() * CONFIG.flores.length);
-      if (CONFIG.flores.length > 1) {
-        while (idx === ultimaFlor) {
-          idx = Math.floor(Math.random() * CONFIG.flores.length);
+
+      const totalPeso = CONFIG.flores.reduce((acc, f) => acc + (f.peso || 1), 0);
+      let random = Math.random() * totalPeso;
+      let flor = CONFIG.flores[0];
+
+      for (const f of CONFIG.flores) {
+        random -= (f.peso || 1);
+        if (random <= 0) {
+          flor = f;
+          break;
         }
       }
-      ultimaFlor = idx;
-      const flor = CONFIG.flores[idx];
+
+      const claseFiltro = flor.filtro === "blanca" ? "rosa-blanca" : "";
       document.getElementById("flor-box").innerHTML = `
-        <div class="flor-icon">${flor.emoji}</div>
+        <div class="flor-icon ${claseFiltro}">${flor.emoji}</div>
         <div class="flor-nombre">${flor.nombre}</div>
         <div class="flor-msg">${flor.mensaje}</div>
       `;
