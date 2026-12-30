@@ -99,6 +99,12 @@
         }
       ],
 
+      // --- Chiste malo de la semana ---
+      tituloChiste: "El chiste malo de la semana",
+      fechaChiste: "Semana del 29 de diciembre",
+      chistePregunta: "¿Qué le dijo un pez a otro?",
+      chisteRespuesta: "¡Nada! 😂",
+
       piePagina: "Hecho con amor • Solo para nosotros dos"
     };
     // =====================================================================
@@ -464,6 +470,14 @@
       <div id="capsule-msg">Tocá uno de los botones de arriba para leer el mensaje.</div>
     </section>
 
+    <section class="section" style="text-align: center;">
+      <h2 id="cfg-chiste-title"></h2>
+      <p class="desc" id="cfg-chiste-fecha"></p>
+      <p id="cfg-chiste-pregunta" style="font-size: 1.05rem; margin-bottom: 16px;"></p>
+      <button class="btn" id="btn-chiste" onclick="toggleChiste()">Ver respuesta 😂</button>
+      <div id="cfg-chiste-respuesta" style="display: none; margin-top: 16px; background: #fdf8f4; border: 1px dashed var(--accent); border-radius: 14px; padding: 14px; font-weight: 500; color: var(--primary);"></div>
+    </section>
+
     <footer id="cfg-footer"></footer>
   </div>
 
@@ -674,6 +688,19 @@
       document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
       el.classList.add("active");
       document.getElementById("capsule-msg").textContent = CONFIG.capsula[idx].mensaje;
+    }
+
+    // Chiste malo de la semana
+    document.getElementById("cfg-chiste-title").textContent = CONFIG.tituloChiste;
+    document.getElementById("cfg-chiste-fecha").textContent = CONFIG.fechaChiste;
+    document.getElementById("cfg-chiste-pregunta").textContent = CONFIG.chistePregunta;
+    const respChiste = document.getElementById("cfg-chiste-respuesta");
+    respChiste.textContent = CONFIG.chisteRespuesta;
+
+    function toggleChiste() {
+      const visible = respChiste.style.display === "block";
+      respChiste.style.display = visible ? "none" : "block";
+      document.getElementById("btn-chiste").textContent = visible ? "Ver respuesta 😂" : "Ocultar respuesta";
     }
   </script>
 </body>
