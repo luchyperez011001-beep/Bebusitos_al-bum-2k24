@@ -107,6 +107,18 @@
       chistePregunta: "¿Qué le dijo un pez a otro?",
       chisteRespuesta: "¡Nada! 😂",
 
+      // --- Pregunta del día ---
+      tituloPregunta: "La pregunta del día",
+      preguntaTexto: "Cual es la comida preferida de bebusito?",
+      opcionesPregunta: [
+        "Las empanadas",
+        "El sambuche de carne",
+        "Las milanesas de bebusito"
+      ],
+      respuestaCorrecta: 1, // 0 = la primera, 1 = la segunda, 2 = la tercera
+      msgCorrecto: "¡Acertaste, mi amor! Que ricos tus sambuches",
+      msgIncorrecto: "Mmm nop... ¡probá de nuevo! 😉",
+
       // --- Zona para desahogarse ---
       tituloDesahogo: "Tu espacio para desahogarte",
       descDesahogo: "Contame cómo fue tu día, lo que te pesó o lo que necesites soltar. Estoy acá para leerte siempre.",
@@ -514,6 +526,14 @@
       <div id="cfg-chiste-respuesta" style="display: none; margin-top: 16px; background: #fdf8f4; border: 1px dashed var(--accent); border-radius: 14px; padding: 14px; font-weight: 500; color: var(--primary);"></div>
     </section>
 
+    <!-- Pregunta del día -->
+    <section class="section" style="text-align: center;">
+      <h2 id="cfg-quiz-title"></h2>
+      <p id="cfg-quiz-pregunta" style="font-size: 1.05rem; margin: 12px 0 18px; color: var(--text);"></p>
+      <div id="cfg-quiz-opciones" style="display: flex; flex-direction: column; gap: 10px; max-width: 340px; margin: 0 auto;"></div>
+      <div id="cfg-quiz-resultado" class="form-status" style="margin-top: 14px; font-weight: 500;"></div>
+    </section>
+
     <!-- Zona: Desahogo del día -->
     <section class="section">
       <h2 id="cfg-desahogo-title"></h2>
@@ -778,6 +798,37 @@
       respChiste.style.display = visible ? "none" : "block";
       document.getElementById("btn-chiste").textContent = visible ? "Ver respuesta 😂" : "Ocultar respuesta";
     }
+
+    // Pregunta del día
+    document.getElementById("cfg-quiz-title").textContent = CONFIG.tituloPregunta;
+    document.getElementById("cfg-quiz-pregunta").textContent = CONFIG.preguntaTexto;
+    const quizBox = document.getElementById("cfg-quiz-opciones");
+    const quizRes = document.getElementById("cfg-quiz-resultado");
+
+    CONFIG.opcionesPregunta.forEach((op, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "chip";
+      btn.style.width = "100%";
+      btn.style.padding = "12px 16px";
+      btn.textContent = op;
+      btn.onclick = () => {
+        if (idx === CONFIG.respuestaCorrecta) {
+          btn.style.background = "#2e7d32";
+          btn.style.color = "#fff";
+          btn.style.borderColor = "#2e7d32";
+          quizRes.style.color = "#2e7d32";
+          quizRes.textContent = CONFIG.msgCorrecto;
+          launchHearts(12);
+        } else {
+          btn.style.background = "#c62828";
+          btn.style.color = "#fff";
+          btn.style.borderColor = "#c62828";
+          quizRes.style.color = "#c62828";
+          quizRes.textContent = CONFIG.msgIncorrecto;
+        }
+      };
+      quizBox.appendChild(btn);
+    });
   </script>
 </body>
 </html>
