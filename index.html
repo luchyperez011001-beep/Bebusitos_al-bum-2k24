@@ -8,6 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <!-- Librería gratuita para el mapa interactivo -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
   <script>
     // =====================================================================
@@ -34,18 +37,51 @@
       ],
       firmaCarta: "Con todo mi amor, [Tu nombre]",
 
-      // --- Galería de fotos ---
+      // --- Galería de fotos (podés agregar todas las que quieras copiando una línea) ---
       // Subí tus fotos a GitHub con el mismo nombre (ej: foto1.jpg)
       // Si todavía no subiste la foto, dejá imagen: ""
       fotos: [
-        { imagen: "", texto: "Acá va tu Foto 1 (foto1.jpg)", descripcion: "Nuestra primera foto" },
-        { imagen: "", texto: "Acá va tu Foto 2 (foto2.jpg)", descripcion: "Una tarde linda" }
+        { imagen: "", texto: "Foto 1 (foto1.jpg)", descripcion: "Nuestra primera foto juntos" },
+        { imagen: "", texto: "Foto 2 (foto2.jpg)", descripcion: "Una tarde inolvidable" },
+        { imagen: "", texto: "Foto 3 (foto3.jpg)", descripcion: "Ese momento en el que no paramos de reír" },
+        { imagen: "", texto: "Foto 4 (foto4.jpg)", descripcion: "Uno de nuestros paseos favoritos" },
+        { imagen: "", texto: "Foto 5 (foto5.jpg)", descripcion: "Mi foto preferida de vos" },
+        { imagen: "", texto: "Foto 6 (foto6.jpg)", descripcion: "Y todos los recuerdos que todavía nos faltan" }
       ],
 
-      // --- Raspadita ---
-      tituloVale: "Vale sorpresa",
-      premioTitulo: "Vale por una cena 🍷",
-      premioDetalle: "Vos elegís el lugar y la fecha.",
+      // --- Mapa de lugares especiales ---
+      // Para sacar coordenadas en Google Maps: mantené apretado el lugar en el mapa y copiá los dos números (lat, lng)
+      tituloMapa: "Nuestros lugares",
+      descripcionMapa: "Tocá cada pin para ver el recuerdo de ese lugar.",
+      lugares: [
+        {
+          lat: -34.6037,
+          lng: -58.3816,
+          titulo: "Nuestra primera cita",
+          detalle: "24 de octubre de 2024 • Donde empezó todo."
+        },
+        {
+          lat: -34.5889,
+          lng: -58.4305,
+          titulo: "Un paseo especial",
+          detalle: "Acá podés poner el recuerdo de otro lugar lindo."
+        },
+        {
+          lat: -34.9205,
+          lng: -57.9536,
+          titulo: "Otro rincón nuestro",
+          detalle: "Reemplazá las coordenadas por las de ustedes."
+        }
+      ],
+
+      // --- 3 Raspaditas / Vales sorpresa ---
+      tituloVales: "Vales sorpresa",
+      descripcionVales: "Raspá cada tarjeta con el dedo para descubrir tus regalos.",
+      vales: [
+        { titulo: "Vale por una cena 🍷", detalle: "Vos elegís el lugar y la fecha." },
+        { titulo: "Vale por un masaje 💆‍♀️", detalle: "Sin tiempo límite y con música tranquila." },
+        { titulo: "Vale por una escapada 🚗", detalle: "Un finde para desconectar los dos solos." }
+      ],
 
       // --- Cápsula del tiempo ("Abrilo cuando...") ---
       capsula: [
@@ -105,7 +141,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 1000;
+      z-index: 10000;
       padding: 20px;
       transition: opacity 0.6s ease, visibility 0.6s ease;
     }
@@ -223,7 +259,7 @@
       text-align: left;
       padding: 0 20px;
     }
-    .letter.open { max-height: 1200px; margin-top: 20px; padding: 22px 20px; }
+    .letter.open { max-height: 1600px; margin-top: 20px; padding: 22px 20px; }
     .letter p { font-size: 0.95rem; margin-bottom: 12px; color: var(--text); }
     .letter .sign {
       font-family: 'Cormorant Garamond', serif;
@@ -234,6 +270,7 @@
       margin-top: 10px;
     }
 
+    /* Galería ampliable */
     .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     .photo-card {
       background: #fdf8f9;
@@ -243,7 +280,7 @@
       text-align: center;
     }
     .photo-placeholder {
-      height: 160px;
+      height: 170px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -252,15 +289,35 @@
       font-size: 0.82rem;
       padding: 12px;
     }
-    .photo-card img { width: 100%; height: 160px; object-fit: cover; display: block; }
-    .photo-card figcaption { font-size: 0.82rem; color: var(--muted); padding: 8px; }
+    .photo-card img { width: 100%; height: 170px; object-fit: cover; display: block; }
+    .photo-card figcaption {
+      font-size: 0.84rem;
+      color: var(--muted);
+      padding: 10px 8px;
+      line-height: 1.4;
+    }
 
+    /* Mapa */
+    #love-map {
+      width: 100%;
+      height: 300px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      z-index: 1;
+    }
+
+    /* 3 Raspaditas */
+    .scratch-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: center;
+    }
     .scratch-container {
       position: relative;
       width: 100%;
       max-width: 340px;
-      height: 120px;
-      margin: 0 auto;
+      height: 112px;
       border-radius: 16px;
       overflow: hidden;
       border: 2px solid var(--border);
@@ -279,11 +336,11 @@
     }
     .scratch-secret strong {
       font-family: 'Cormorant Garamond', serif;
-      font-size: 1.4rem;
+      font-size: 1.38rem;
       color: var(--primary);
     }
     .scratch-secret span { font-size: 0.85rem; color: var(--muted); }
-    #scratch-canvas {
+    .scratch-canvas {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -333,7 +390,7 @@
       font-size: 18px;
       animation: fall linear forwards;
       pointer-events: none;
-      z-index: 999;
+      z-index: 9999;
     }
     @keyframes fall {
       to { transform: translateY(105vh) rotate(360deg); opacity: 0; }
@@ -389,15 +446,15 @@
     </section>
 
     <section class="section">
-      <h2 id="cfg-vale-title"></h2>
-      <p class="desc">Raspá con el dedo (o el mouse) para descubrir tu regalo.</p>
-      <div class="scratch-container">
-        <div class="scratch-secret">
-          <strong id="cfg-premio-title"></strong>
-          <span id="cfg-premio-desc"></span>
-        </div>
-        <canvas id="scratch-canvas"></canvas>
-      </div>
+      <h2 id="cfg-map-title"></h2>
+      <p class="desc" id="cfg-map-desc"></p>
+      <div id="love-map"></div>
+    </section>
+
+    <section class="section">
+      <h2 id="cfg-vales-title"></h2>
+      <p class="desc" id="cfg-vales-desc"></p>
+      <div class="scratch-list" id="cfg-scratch-list"></div>
     </section>
 
     <section class="section">
@@ -411,7 +468,7 @@
   </div>
 
   <script>
-    // Cargar textos desde CONFIG
+    // Cargar textos
     document.title = CONFIG.tituloPrincipal;
     document.getElementById("cfg-lock-title").textContent = CONFIG.tituloBloqueo;
     document.getElementById("cfg-lock-text").textContent = CONFIG.textoBloqueo;
@@ -419,12 +476,13 @@
     document.getElementById("cfg-title").textContent = CONFIG.tituloPrincipal;
     document.getElementById("cfg-intro").textContent = CONFIG.frasePrincipal;
     document.getElementById("cfg-letter-title").textContent = CONFIG.tituloCarta;
-    document.getElementById("cfg-vale-title").textContent = CONFIG.tituloVale;
-    document.getElementById("cfg-premio-title").textContent = CONFIG.premioTitulo;
-    document.getElementById("cfg-premio-desc").textContent = CONFIG.premioDetalle;
+    document.getElementById("cfg-map-title").textContent = CONFIG.tituloMapa;
+    document.getElementById("cfg-map-desc").textContent = CONFIG.descripcionMapa;
+    document.getElementById("cfg-vales-title").textContent = CONFIG.tituloVales;
+    document.getElementById("cfg-vales-desc").textContent = CONFIG.descripcionVales;
     document.getElementById("cfg-footer").textContent = CONFIG.piePagina;
 
-    // Cargar carta
+    // Carta
     const letterEl = document.getElementById("letter-content");
     CONFIG.parrafosCarta.forEach(p => {
       const el = document.createElement("p");
@@ -436,7 +494,7 @@
     signEl.textContent = CONFIG.firmaCarta;
     letterEl.appendChild(signEl);
 
-    // Cargar fotos
+    // Galería de fotos
     const galleryEl = document.getElementById("cfg-gallery");
     CONFIG.fotos.forEach(f => {
       const fig = document.createElement("figure");
@@ -458,7 +516,80 @@
       galleryEl.appendChild(fig);
     });
 
-    // Cargar cápsula
+    // Mapa interactivo
+    let mapInstance = null;
+    function initMap() {
+      if (mapInstance || !CONFIG.lugares.length) return;
+      mapInstance = L.map("love-map");
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "© OpenStreetMap"
+      }).addTo(mapInstance);
+
+      const bounds = [];
+      CONFIG.lugares.forEach(lugar => {
+        const marker = L.marker([lugar.lat, lugar.lng]).addTo(mapInstance);
+        marker.bindPopup(`<strong>${lugar.titulo}</strong><br>${lugar.detalle}`);
+        bounds.push([lugar.lat, lugar.lng]);
+      });
+      if (bounds.length === 1) {
+        mapInstance.setView(bounds[0], 14);
+      } else {
+        mapInstance.fitBounds(bounds, { padding: [30, 30] });
+      }
+    }
+
+    // 3 Raspaditas dinámicas
+    const scratchList = document.getElementById("cfg-scratch-list");
+    CONFIG.vales.forEach((vale, i) => {
+      const container = document.createElement("div");
+      container.className = "scratch-container";
+
+      const secret = document.createElement("div");
+      secret.className = "scratch-secret";
+      secret.innerHTML = `<strong>${vale.titulo}</strong><span>${vale.detalle}</span>`;
+
+      const canvas = document.createElement("canvas");
+      canvas.className = "scratch-canvas";
+
+      container.appendChild(secret);
+      container.appendChild(canvas);
+      scratchList.appendChild(container);
+
+      const ctx = canvas.getContext("2d");
+      const paintCover = () => {
+        canvas.width = container.offsetWidth;
+        canvas.height = container.offsetHeight;
+        ctx.fillStyle = "#c98b99";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "600 16px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`✨ Raspá el vale ${i + 1} ✨`, canvas.width / 2, canvas.height / 2);
+      };
+      setTimeout(paintCover, 50);
+
+      let isDrawing = false;
+      const scratch = (e) => {
+        if (!isDrawing) return;
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.beginPath();
+        ctx.arc(clientX - rect.left, clientY - rect.top, 22, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      canvas.addEventListener("mousedown", () => isDrawing = true);
+      canvas.addEventListener("mouseup", () => isDrawing = false);
+      canvas.addEventListener("mouseleave", () => isDrawing = false);
+      canvas.addEventListener("mousemove", scratch);
+      canvas.addEventListener("touchstart", (e) => { isDrawing = true; scratch(e); }, { passive: true });
+      canvas.addEventListener("touchend", () => isDrawing = false);
+      canvas.addEventListener("touchmove", (e) => { scratch(e); e.preventDefault(); }, { passive: false });
+    });
+
+    // Cápsula del tiempo
     const capBtns = document.getElementById("cfg-capsule-btns");
     CONFIG.capsula.forEach((item, idx) => {
       const b = document.createElement("button");
@@ -474,6 +605,10 @@
       if (val === CONFIG.pinSecreto) {
         document.getElementById("lock-screen").classList.add("hidden");
         launchHearts(12);
+        setTimeout(() => {
+          initMap();
+          mapInstance && mapInstance.invalidateSize();
+        }, 300);
       } else {
         err.textContent = CONFIG.pistaError;
       }
@@ -482,6 +617,7 @@
       if (e.key === "Enter") checkPin();
     });
 
+    // Contador
     const startDate = new Date(CONFIG.fechaInicio);
     function updateCounter() {
       const now = new Date();
@@ -539,40 +675,6 @@
       el.classList.add("active");
       document.getElementById("capsule-msg").textContent = CONFIG.capsula[idx].mensaje;
     }
-
-    const canvas = document.getElementById("scratch-canvas");
-    const ctx = canvas.getContext("2d");
-    function initScratch() {
-      canvas.width = canvas.offsetWidth;
-      canvas.height = canvas.offsetHeight;
-      ctx.fillStyle = "#c98b99";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "600 16px Inter, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("✨ Raspá acá ✨", canvas.width / 2, canvas.height / 2);
-    }
-    initScratch();
-
-    let isDrawing = false;
-    function scratch(e) {
-      if (!isDrawing) return;
-      const rect = canvas.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      ctx.globalCompositeOperation = "destination-out";
-      ctx.beginPath();
-      ctx.arc(clientX - rect.left, clientY - rect.top, 22, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    canvas.addEventListener("mousedown", () => isDrawing = true);
-    canvas.addEventListener("mouseup", () => isDrawing = false);
-    canvas.addEventListener("mouseleave", () => isDrawing = false);
-    canvas.addEventListener("mousemove", scratch);
-    canvas.addEventListener("touchstart", (e) => { isDrawing = true; scratch(e); }, { passive: true });
-    canvas.addEventListener("touchend", () => isDrawing = false);
-    canvas.addEventListener("touchmove", (e) => { scratch(e); e.preventDefault(); }, { passive: false });
   </script>
 </body>
 </html>
